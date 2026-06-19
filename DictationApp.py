@@ -50,12 +50,15 @@ class DictationApp(rumps.App):
             
         pyperclip.copy(text)
         
-        # Hard wait to ensure the user physically released Cmd+D
+        # Hard wait to ensure the user physically released Cmd+Control+Option+D
         time.sleep(0.4)
         
         try:
             # We call the new Swift binary that uses direct unicode typing
-            subprocess.run(['/tmp/paste_helper_type', text])
+            helper_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paste_helper_type')
+            if not os.path.exists(helper_path):
+                subprocess.run(['swiftc', '-O', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paste_helper.swift'), '-o', helper_path])
+            subprocess.run([helper_path, text])
             rumps.notification("Dictation", "Успешно", f"{text[:30]}...")
         except Exception as e:
             print(f"Paste Error: {e}")
@@ -83,7 +86,7 @@ class DictationApp(rumps.App):
         self.recording_start_time = time.time()
         self.set_status("RECORDING")
         subprocess.Popen(['afplay', '-v', '0.2', '/System/Library/Sounds/Glass.aiff'])
-        self.rec_process = subprocess.Popen(['rec', '-q', '-c', '1', '-r', '16000', self.audio_file])
+        self.rec_process = subprocess.Popen(['/opt/homebrew/bin/rec', '-q', '-c', '1', '-r', '16000', self.audio_file])
 
     def stop_and_transcribe(self):
         self.is_recording = False
@@ -97,14 +100,17 @@ class DictationApp(rumps.App):
     def on_press(self, key):
         self.active_keys.add(key)
         has_cmd = any(k in self.active_keys for k in [keyboard.Key.cmd, keyboard.Key.cmd_l, keyboard.Key.cmd_r])
-        is_d = getattr(key, 'char', None) == 'd'
+        has_ctrl = any(k in self.active_keys for k in [keyboard.Key.ctrl, keyboard.Key.ctrl_l, keyboard.Key.ctrl_r])
+        has_option = any(k in self.active_keys for k in [keyboard.Key.alt, keyboard.Key.alt_l, keyboard.Key.alt_r])
+        is_d = getattr(key, 'char', None) == 'd' or getattr(key, 'vk', None) == 2
+        is_observed_shortcut = getattr(key, 'vk', None) == 176
 
-        if is_d:
+        if is_d or is_observed_shortcut:
             if self.d_key_active:
                 return
             self.d_key_active = True
             
-            if has_cmd:
+            if is_observed_shortcut or (has_cmd and has_ctrl and has_option):
                 if not self.is_recording:
                     self.start_recording()
                 elif self.mode == "TOGGLE":
@@ -117,14 +123,17 @@ class DictationApp(rumps.App):
         except KeyError:
             pass
             
-        is_d = getattr(key, 'char', None) == 'd'
-        if is_d:
+        is_d = getattr(key, 'char', None) == 'd' or getattr(key, 'vk', None) == 2
+        is_observed_shortcut = getattr(key, 'vk', None) == 176
+        if is_d or is_observed_shortcut:
             self.d_key_active = False
             
         has_cmd = any(k in self.active_keys for k in [keyboard.Key.cmd, keyboard.Key.cmd_l, keyboard.Key.cmd_r])
+        has_ctrl = any(k in self.active_keys for k in [keyboard.Key.ctrl, keyboard.Key.ctrl_l, keyboard.Key.ctrl_r])
+        has_option = any(k in self.active_keys for k in [keyboard.Key.alt, keyboard.Key.alt_l, keyboard.Key.alt_r])
         
         if self.is_recording and self.mode == "EVALUATING":
-            if not (has_cmd and self.d_key_active):
+            if not (has_cmd and has_ctrl and has_option and self.d_key_active):
                 elapsed = time.time() - self.recording_start_time
                 if elapsed >= 2.0:
                     self.stop_and_transcribe()

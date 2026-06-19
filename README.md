@@ -12,7 +12,10 @@ The project contains strict, standardized agent instructions (`.cursorrules`, `C
 
 ## Features
 - **Local & Private**: No data ever goes to the cloud (Whisper runs locally on the Apple Silicon GPU).
-- **Hold-to-Talk or Toggle**: Hold `Cmd + D` (or double-press), dictate your text, and release. The text is automatically typed into your active window.
+- **Native macOS App**: A SwiftUI desktop app with a status window, app icon,
+  and a draggable floating microphone that stays above other windows.
+- **Hold-to-Talk or Toggle**: Use `Cmd + Control + Option + D`, or click the
+  floating microphone. The text is automatically typed into your active window.
 - **Native Swift Injection**: The app uses native macOS `CGEvent` to emulate keystrokes, bypassing the clipboard. This allows dictation to work smoothly even in input fields where `Cmd+V` is blocked or buggy.
 - **MLX Metal OOM Protection**: Includes a built-in workaround for the known `SIGABRT` bug in older MLX versions. GPU memory is forcefully cleared (`mlx.core.clear_cache()`) after every transcribed phrase to prevent crashes.
 
@@ -26,7 +29,23 @@ This app was originally built for personal use. A recent security audit highligh
 - Python 3.9+
 - Installed `ffmpeg` and `sox` (for audio recording: `brew install sox`)
 
-## Manual Installation (Without an AI Agent)
+## Native App Installation
+
+The native shell requires macOS 15 or newer. Install the Python dependencies
+and build the app:
+
+```bash
+./build_and_install.sh
+./script/build_and_run.sh --install
+```
+
+The app is installed at `~/Applications/MacLocalDictation.app`.
+
+On first launch, grant **Accessibility** permission to MacLocalDictation. This
+allows the floating button to trigger the existing keyboard shortcut. The
+Python core and speech recognition remain local.
+
+## Manual Core Installation (Without the Native App)
 1. Clone the repository:
    ```bash
    git clone https://github.com/ArtificialIntelligentGeneration/mac-local-dictation.git
@@ -42,7 +61,8 @@ This app was originally built for personal use. A recent security audit highligh
    ```
 
 ## Crucial: Accessibility Permissions
-For the app to intercept the global `Cmd+D` hotkey and type text autonomously, it requires macOS Accessibility permissions.
+For the app to intercept the global `Cmd + Control + Option + D` hotkey and type
+text autonomously, it requires macOS Accessibility permissions.
 1. Go to **System Settings** -> **Privacy & Security** -> **Accessibility**.
 2. Grant permission to your Terminal (or Python).
 3. **WARNING:** Permissions are strictly tied to the binary's signature. If you or an AI agent modify the `DictationApp.py` file, macOS will silently revoke typing permissions. **Fix:** Remove the app from the Accessibility list (using the `-` button) and add it back (using the `+` button).

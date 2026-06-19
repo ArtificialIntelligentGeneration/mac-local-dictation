@@ -1,20 +1,35 @@
-# Agent Rules (DictationApp)
+# 🚨 STRICT AGENT RULES (DICTATION APP) 🚨
 
-**CRITICAL: NEVER MODIFY OR REWRITE THE `DictationApp.py` FILE UNDER ANY CIRCUMSTANCES.**
+**CRITICAL DIRECTIVE: DO NOT MODIFY `DictationApp.py` UNDER ANY CIRCUMSTANCES. NO EXCEPTIONS.**
 
-## 1. Do Not Edit the Code
-This is a local Whisper-based dictation application. It is extremely fragile regarding macOS system permissions (Accessibility). Any modification to `DictationApp.py` breaks the application's signature, causing macOS to silently revoke keystroke emulation permissions (the app will recognize voice but fail to type text).
-**If the user asks you to start, fix, or install the dictation app, DO NOT attempt to refactor the code.**
+## 1. THE "NO TOUCH" RULE
+This is a local Whisper-based dictation application for macOS. It heavily relies on macOS Accessibility permissions (`CGEvent` keystroke emulation).
+**ANY MODIFICATION to `DictationApp.py` breaks the code signature.** If the signature changes, macOS will SILENTLY REVOKE the app's ability to type text. The app will seem to transcribe fine, but will fail to paste/type.
+- **NEVER** refactor the code.
+- **NEVER** "fix" the keybindings.
+- **NEVER** add logging or print statements.
+- **NEVER** attempt to optimize the MLX memory clearing.
 
-## 2. Launching the App
-- Always run **THIS exact stable version** from the current directory.
-- Do not create duplicates. Always kill the old process before starting a new one:
-  `pkill -f DictationApp.py`
-- Run the application in the background so it doesn't block the terminal (use `is_background: true` in `run_shell_command`, or `nohup`).
+## 2. HOW TO LAUNCH THE APP
+- Always run the **EXACT stable version** from this directory (`/Users/hs/Documents/AiGen/mac-local-dictation`).
+- **Do not kill a working instance by default.** First inspect existing processes with:
+  `ps -axo pid=,ppid=,lstart=,args= | awk '$0 ~ /DictationApp.py/ && $0 !~ /awk/ {print}'`
+- If the user reports that dictation currently works, do **not** run a blanket `pkill -f DictationApp.py`.
+- Preferred native path: build and install with `./script/build_and_run.sh --install`.
+- Verified direct recovery path:
+  `cd /Users/hs/Documents/AiGen/mac-local-dictation && PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" /usr/bin/python3 DictationApp.py`
+- Treat legacy launchers (`StartDictation.app`, `Dictation.app`, old `build/`
+  bundles, and LaunchAgents) as non-authoritative.
+- If duplicate instances exist, kill only the newest unwanted PID and its wrapper process. Never kill all instances unless the user explicitly asks for a full reset.
 
-## 3. Troubleshooting
-- **If text is not being typed:** Tell the user to go to **System Settings -> Privacy & Security -> Accessibility**, remove their terminal/Python from the list (using the `-` button), and add it back (using the `+` button). This is required due to macOS security policies for scripts emulating keystrokes.
-- **If the Swift helper is missing:** Run the `./build_and_install.sh` script. It will compile `paste_helper.swift` and place it in `/tmp/paste_helper_type`.
+## 3. TROUBLESHOOTING PERMISSIONS (FOR THE USER)
+If the user says "the dictation is not typing text" or "it ignores the shortcut":
+1. Tell them to open **System Settings -> Privacy & Security -> Accessibility**.
+2. They MUST select their Terminal/Python/StartDictation app and click the **MINUS (-)** button to remove it completely.
+3. Then click the **PLUS (+)** button and add it back.
+*Do not try to fix this by modifying the code.*
 
-## 4. Maintenance
-Do not touch the MLX logic (specifically the `mlx.core.clear_cache()` cleanup), do not change the `pynput` bindings, and do not add logging. Leave everything exactly as it is.
+## 4. REBOOT PERSISTENCE
+The Swift helper (`paste_helper_type`) is now compiled directly into the application directory. It is no longer stored in `/tmp`, meaning reboots will not break the application.
+
+**I REPEAT: IF YOU MODIFY `DictationApp.py`, YOU WILL BREAK THE USER'S ACCESSIBILITY PERMISSIONS.**
