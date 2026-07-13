@@ -4,9 +4,9 @@
 
 ## 🤖 AI-Friendly (Agent-Driven Installation)
 This repository is designed for "lazy" installation via AI agents (Cursor, Windsurf, Claude Code, Gemini CLI, Aider, etc.).
-You don't need to understand the code or run terminal commands manually. Just clone the repo, open it in your favorite AI IDE, and give it the prompt:
+You don't need to understand the code or run terminal commands manually. Clone the repo, open it in your favorite AI IDE, and give it the prompt:
 
-> *"Install and run this dictation app."*
+> *"Read AGENTS.md, install and run this dictation app, then verify that both the native app and DictationApp.py are running. Do not modify DictationApp.py."*
 
 The project contains strict, standardized agent instructions (`.cursorrules`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`). Your agent will read them, correctly compile the Swift helper, set up the background process, and most importantly, **will not break** the fragile macOS Accessibility permissions by trying to "improve" the code.
 
@@ -21,48 +21,35 @@ The project contains strict, standardized agent instructions (`.cursorrules`, `C
 
 ## 🏗 Architecture & Security (Audit Notes)
 This app was originally built for personal use. A recent security audit highlighted the following architectural choices you should be aware of:
-- **Use of `/tmp`**: The compiled Swift helper (`paste_helper_type`) and temporary audio files (`hs_dictation.wav`) are stored in the system's `/tmp` directory. This ensures maximum I/O speed, but `/tmp` is accessible to other local processes and is wiped when the Mac restarts.
-- **What this means**: If you reboot your computer, you will need to restart the script (or set up a Login Item/auto-start script). If you have strict local security requirements, feel free to fork the repo and move these temporary files into a secure application sandbox.
+- **Use of `/tmp`**: The temporary audio file (`hs_dictation.wav`) is stored in the system's `/tmp` directory. The compiled Swift helper is bundled inside the signed app.
+- **Python environment**: Dependencies are isolated in `~/Library/Application Support/MacLocalDictation/venv`; the app always uses this environment after installation.
 
 ## Requirements
 - Mac with Apple Silicon (M1/M2/M3/M4, etc.)
-- Python 3.9+
-- Installed `ffmpeg` and `sox` (for audio recording: `brew install sox`)
+- macOS 15 or newer
+- An internet connection during installation and the first model download
 
 ## Native App Installation
 
-The native shell requires macOS 15 or newer. Install the Python dependencies
-and build the app:
+Clone the repository and run the single installer:
 
 ```bash
+git clone https://github.com/ArtificialIntelligentGeneration/mac-local-dictation.git
+cd mac-local-dictation
 ./build_and_install.sh
-./script/build_and_run.sh --install
 ```
 
-The app is installed at `~/Applications/MacLocalDictation.app`.
+The installer sets up Homebrew when needed, installs the pinned dependencies in
+an isolated virtual environment, builds the signed native app, installs it at
+`~/Applications/MacLocalDictation.app`, and opens it.
 
-On first launch, grant **Accessibility** permission to MacLocalDictation. This
-allows the floating button to trigger the existing keyboard shortcut. The
-Python core and speech recognition remain local.
-
-## Manual Core Installation (Without the Native App)
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/ArtificialIntelligentGeneration/mac-local-dictation.git
-   cd mac-local-dictation
-   ```
-2. Run the install script (compiles the Swift helper and installs PIP packages):
-   ```bash
-   ./build_and_install.sh
-   ```
-3. Run the app in the background:
-   ```bash
-   nohup python3 DictationApp.py > /dev/null 2>&1 &
-   ```
+On first launch, macOS asks for **Accessibility** and microphone permission.
+Grant them to MacLocalDictation. The first transcription downloads the Whisper
+model; speech recognition is local after that.
 
 ## Crucial: Accessibility Permissions
 For the app to intercept the global `Cmd + Control + Option + D` hotkey and type
 text autonomously, it requires macOS Accessibility permissions.
 1. Go to **System Settings** -> **Privacy & Security** -> **Accessibility**.
-2. Grant permission to your Terminal (or Python).
+2. Grant permission to MacLocalDictation.
 3. **WARNING:** Permissions are strictly tied to the binary's signature. If you or an AI agent modify the `DictationApp.py` file, macOS will silently revoke typing permissions. **Fix:** Remove the app from the Accessibility list (using the `-` button) and add it back (using the `+` button).

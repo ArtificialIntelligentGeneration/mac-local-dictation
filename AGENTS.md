@@ -11,13 +11,15 @@ This is a local Whisper-based dictation application for macOS. It heavily relies
 - **NEVER** attempt to optimize the MLX memory clearing.
 
 ## 2. HOW TO LAUNCH THE APP
-- Always run the **EXACT stable version** from this directory (`/Users/hs/Documents/AiGen/mac-local-dictation`).
+- Always run the **EXACT stable version** from the current repository checkout.
 - **Do not kill a working instance by default.** First inspect existing processes with:
   `ps -axo pid=,ppid=,lstart=,args= | awk '$0 ~ /DictationApp.py/ && $0 !~ /awk/ {print}'`
 - If the user reports that dictation currently works, do **not** run a blanket `pkill -f DictationApp.py`.
-- Preferred native path: build and install with `./script/build_and_run.sh --install`.
+- On a new Mac, install with `./build_and_install.sh`. It owns the Homebrew,
+  Python virtual environment, native build, installation, and launch steps.
+- After dependencies are installed, rebuild with `./script/build_and_run.sh --install`.
 - Verified direct recovery path:
-  `cd /Users/hs/Documents/AiGen/mac-local-dictation && PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" /usr/bin/python3 DictationApp.py`
+  `PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" "$HOME/Library/Application Support/MacLocalDictation/venv/bin/python3" DictationApp.py`
 - Treat legacy launchers (`StartDictation.app`, `Dictation.app`, old `build/`
   bundles, and LaunchAgents) as non-authoritative.
 - If duplicate instances exist, kill only the newest unwanted PID and its wrapper process. Never kill all instances unless the user explicitly asks for a full reset.
@@ -25,7 +27,7 @@ This is a local Whisper-based dictation application for macOS. It heavily relies
 ## 3. TROUBLESHOOTING PERMISSIONS (FOR THE USER)
 If the user says "the dictation is not typing text" or "it ignores the shortcut":
 1. Tell them to open **System Settings -> Privacy & Security -> Accessibility**.
-2. They MUST select their Terminal/Python/StartDictation app and click the **MINUS (-)** button to remove it completely.
+2. They MUST select MacLocalDictation and click the **MINUS (-)** button to remove it completely.
 3. Then click the **PLUS (+)** button and add it back.
 *Do not try to fix this by modifying the code.*
 

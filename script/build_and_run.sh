@@ -84,6 +84,7 @@ case "$MODE" in
     open_bundle "$APP_BUNDLE"
     ;;
   --install|install)
+    mkdir -p "$(dirname "$INSTALL_BUNDLE")"
     rm -rf "$INSTALL_BUNDLE"
     ditto --norsrc "$APP_BUNDLE" "$INSTALL_BUNDLE"
     xattr -cr "$INSTALL_BUNDLE"

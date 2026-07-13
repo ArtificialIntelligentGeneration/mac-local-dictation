@@ -38,7 +38,11 @@ final class CoreProcessService {
         }
 
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        let managedPython = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/MacLocalDictation/venv/bin/python3")
+        process.executableURL = FileManager.default.fileExists(atPath: managedPython.path)
+            ? managedPython
+            : URL(fileURLWithPath: "/usr/bin/python3")
         process.arguments = [scriptURL.path]
         process.currentDirectoryURL = scriptURL.deletingLastPathComponent()
 

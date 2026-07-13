@@ -11,16 +11,20 @@
 - управление существующим хоткеем `Cmd-Control-Option-D`;
 - стабильный Python-файл и Swift helper копируются в Resources байт-в-байт.
 
-## Сборка и запуск
+## Установка на новом Mac
+
+```bash
+./build_and_install.sh
+```
+
+Скрипт устанавливает системные зависимости, создаёт отдельное Python-окружение
+в `~/Library/Application Support/MacLocalDictation/venv`, собирает приложение,
+устанавливает его и запускает.
+
+## Сборка и запуск для разработки
 
 ```bash
 ./script/build_and_run.sh
-```
-
-Установка текущей сборки:
-
-```bash
-./script/build_and_run.sh --install
 ```
 
 Приложение устанавливается в:
