@@ -5,15 +5,19 @@ import SwiftUI
 @MainActor
 final class FloatingPanelController {
     private let panel: FloatingPanel
+    private let motion = KnightMotion()
     private var visibilityCancellable: AnyCancellable?
     private var dragStartOrigin: NSPoint?
+    private var dragStartMouse: NSPoint?
+    private var lastDragMouse: NSPoint?
+    private var lastDragTime: TimeInterval?
 
     private let positionXKey = "floatingButtonOriginX"
     private let positionYKey = "floatingButtonOriginY"
 
     init(model: DictationController) {
         panel = FloatingPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 78, height: 78),
+            contentRect: NSRect(x: 0, y: 0, width: 120, height: 138),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -29,6 +33,7 @@ final class FloatingPanelController {
 
         let view = FloatingButtonView(
             model: model,
+            motion: motion,
             onDragChanged: { [weak self] translation in
                 self?.dragPanel(by: translation)
             },
@@ -36,7 +41,10 @@ final class FloatingPanelController {
                 self?.finishDragging()
             }
         )
-        panel.contentView = NSHostingView(rootView: view)
+        let hostingView = NSHostingView(rootView: view)
+        hostingView.wantsLayer = true
+        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
+        panel.contentView = hostingView
 
         restorePosition()
 
@@ -62,17 +70,34 @@ final class FloatingPanelController {
     }
 
     private func dragPanel(by translation: CGSize) {
+        // Позиция берётся из глобальных координат мыши, а не из translation
+        // жеста: жест «едет» вместе с окном и даёт дрожание и отставание.
         if dragStartOrigin == nil {
             dragStartOrigin = panel.frame.origin
+            dragStartMouse = NSEvent.mouseLocation
         }
 
-        guard let start = dragStartOrigin else {
+        guard let start = dragStartOrigin, let startMouse = dragStartMouse else {
             return
         }
 
+        let mouse = NSEvent.mouseLocation
+
+        // скорость мыши — драйв физики маятника (со сглаживанием)
+        let now = Date().timeIntervalSinceReferenceDate
+        if let lastMouse = lastDragMouse, let lastTime = lastDragTime, now > lastTime {
+            let dt = now - lastTime
+            let vx = Double(mouse.x - lastMouse.x) / dt
+            let vy = Double(mouse.y - lastMouse.y) / dt
+            motion.dragVelocityX = motion.dragVelocityX * 0.6 + vx * 0.4
+            motion.dragVelocityY = motion.dragVelocityY * 0.6 + vy * 0.4
+        }
+        lastDragMouse = mouse
+        lastDragTime = now
+
         var origin = NSPoint(
-            x: start.x + translation.width,
-            y: start.y - translation.height
+            x: start.x + (mouse.x - startMouse.x),
+            y: start.y + (mouse.y - startMouse.y)
         )
 
         if let screen = screen(containing: origin) ?? panel.screen ?? NSScreen.main {
@@ -86,6 +111,9 @@ final class FloatingPanelController {
 
     private func finishDragging() {
         dragStartOrigin = nil
+        dragStartMouse = nil
+        lastDragMouse = nil
+        lastDragTime = nil
         savePosition()
     }
 
