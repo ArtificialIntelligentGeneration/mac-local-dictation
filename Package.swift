@@ -16,7 +16,10 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "MacLocalDictation",
-            path: "Sources/MacLocalDictation"
+            path: "Sources/MacLocalDictation",
+            resources: [
+                .copy("Resources/BuddySprites")
+            ]
         )
     ]
 )

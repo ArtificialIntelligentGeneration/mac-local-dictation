@@ -12,9 +12,15 @@ final class DictationController: ObservableObject {
             UserDefaults.standard.set(isOverlayVisible, forKey: overlayVisibilityKey)
         }
     }
+    @Published var petKind: PetKind {
+        didSet {
+            UserDefaults.standard.set(petKind.rawValue, forKey: petKindKey)
+        }
+    }
 
     private let processService = CoreProcessService()
     private let overlayVisibilityKey = "floatingButtonVisible"
+    private let petKindKey = "floatingButtonPetKind"
     private var monitorTimer: Timer?
     private var previousRecording = false
     private var pasteboardChangeCount = NSPasteboard.general.changeCount
@@ -27,6 +33,9 @@ final class DictationController: ObservableObject {
         } else {
             isOverlayVisible = UserDefaults.standard.bool(forKey: overlayVisibilityKey)
         }
+
+        petKind = UserDefaults.standard.string(forKey: "floatingButtonPetKind")
+            .flatMap(PetKind.init(rawValue:)) ?? .knight
     }
 
     func start() {

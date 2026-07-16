@@ -35,3 +35,5 @@ If the user says "the dictation is not typing text" or "it ignores the shortcut"
 The Swift helper (`paste_helper_type`) is now compiled directly into the application directory. It is no longer stored in `/tmp`, meaning reboots will not break the application.
 
 **I REPEAT: IF YOU MODIFY `DictationApp.py`, YOU WILL BREAK THE USER'S ACCESSIBILITY PERMISSIONS.**
+
+## Imported Claude Cowork project instructions

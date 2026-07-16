@@ -25,6 +25,13 @@ BUILD_BINARY="$(swift build -c release --show-bin-path)/$APP_NAME"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_MACOS" "$APP_RESOURCES"
 cp "$BUILD_BINARY" "$APP_BINARY"
+# ресурсы SwiftPM (спрайты пэтов); -X — без xattrs, иначе codesign
+# отклоняет бандл из-за com.apple.provenance на PNG
+SPM_BUNDLE="$(dirname "$BUILD_BINARY")/${APP_NAME}_${APP_NAME}.bundle"
+if [ -d "$SPM_BUNDLE" ]; then
+  cp -RX "$SPM_BUNDLE" "$APP_RESOURCES/"
+  xattr -cr "$APP_RESOURCES/${APP_NAME}_${APP_NAME}.bundle" 2>/dev/null || true
+fi
 cp "$ROOT_DIR/DictationApp.py" "$APP_RESOURCES/DictationApp.py"
 cp "$ROOT_DIR/ConfiguredDictationApp.py" "$APP_RESOURCES/ConfiguredDictationApp.py"
 cp "$ROOT_DIR/paste_helper.swift" "$APP_RESOURCES/paste_helper.swift"

@@ -9,7 +9,7 @@ struct MacLocalDictationApp: App {
         WindowGroup("Mac Local Dictation", id: "main") {
             ContentView(model: appDelegate.model)
         }
-        .defaultSize(width: 420, height: 430)
+        .defaultSize(width: 420, height: 480)
         .windowResizability(.contentSize)
         .restorationBehavior(.disabled)
         .defaultLaunchBehavior(.presented)

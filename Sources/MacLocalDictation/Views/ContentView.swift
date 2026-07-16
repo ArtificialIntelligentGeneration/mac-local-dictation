@@ -29,6 +29,13 @@ struct ContentView: View {
             VStack(spacing: 12) {
                 Toggle("Плавающая кнопка поверх окон", isOn: $model.isOverlayVisible)
 
+                Picker("Персонаж", selection: $model.petKind) {
+                    ForEach(PetKind.allCases) { kind in
+                        Text(kind.title).tag(kind)
+                    }
+                }
+                .pickerStyle(.segmented)
+
                 HStack {
                     Label(
                         model.coreRunning ? "Движок запущен" : "Движок не запущен",
@@ -56,7 +63,7 @@ struct ContentView: View {
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         }
         .padding(28)
-        .frame(width: 420, height: 430)
+        .frame(width: 420, height: 480)
     }
 
     private var statusOrb: some View {
