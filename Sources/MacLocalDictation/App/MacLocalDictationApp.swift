@@ -13,6 +13,10 @@ struct MacLocalDictationApp: App {
         .windowResizability(.contentSize)
         .restorationBehavior(.disabled)
         .defaultLaunchBehavior(.presented)
+
+        Settings {
+            ModelSettingsView()
+        }
     }
 }
 

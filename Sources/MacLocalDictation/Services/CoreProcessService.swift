@@ -11,7 +11,9 @@ final class CoreProcessService {
 
     func snapshot() -> CoreProcessSnapshot {
         let processes = processList()
-        let coreRunning = processes.contains { $0.contains("DictationApp.py") }
+        let coreRunning = processes.contains {
+            $0.contains("ConfiguredDictationApp.py") || $0.contains("DictationApp.py")
+        }
         let recording = processes.contains {
             $0.contains("/opt/homebrew/bin/rec") && $0.contains("hs_dictation.wav")
         }
@@ -43,7 +45,13 @@ final class CoreProcessService {
         process.executableURL = FileManager.default.fileExists(atPath: managedPython.path)
             ? managedPython
             : URL(fileURLWithPath: "/usr/bin/python3")
-        process.arguments = [scriptURL.path]
+        let configuredScriptURL = scriptURL.deletingLastPathComponent()
+            .appendingPathComponent("ConfiguredDictationApp.py")
+        process.arguments = [
+            FileManager.default.fileExists(atPath: configuredScriptURL.path)
+                ? configuredScriptURL.path
+                : scriptURL.path
+        ]
         process.currentDirectoryURL = scriptURL.deletingLastPathComponent()
 
         var environment = ProcessInfo.processInfo.environment

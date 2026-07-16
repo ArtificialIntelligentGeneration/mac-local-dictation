@@ -18,6 +18,7 @@ The project contains strict, standardized agent instructions (`.cursorrules`, `C
   floating microphone. The text is automatically typed into your active window.
 - **Native Swift Injection**: The app uses native macOS `CGEvent` to emulate keystrokes, bypassing the clipboard. This allows dictation to work smoothly even in input fields where `Cmd+V` is blocked or buggy.
 - **MLX Metal OOM Protection**: Includes a built-in workaround for the known `SIGABRT` bug in older MLX versions. GPU memory is forcefully cleared (`mlx.core.clear_cache()`) after every transcribed phrase to prevent crashes.
+- **Models for every Mac**: In the app menu choose `Mac Local Dictation -> Settings…` to select Tiny, Base, Small, Medium, or Large v3. Small is the default balance for MacBook Air M1 and newer; the old Large v3 remains available for maximum accuracy.
 
 ## 🏗 Architecture & Security (Audit Notes)
 This app was originally built for personal use. A recent security audit highlighted the following architectural choices you should be aware of:
@@ -46,6 +47,20 @@ an isolated virtual environment, builds the signed native app, installs it at
 On first launch, macOS asks for **Accessibility** and microphone permission.
 Grant them to MacLocalDictation. The first transcription downloads the Whisper
 model; speech recognition is local after that.
+
+## Choosing a speech model
+
+Open `Mac Local Dictation -> Settings…` and select a model. The app saves the
+selection locally and applies it to the next transcription without restarting.
+The chosen model downloads once on its first use.
+
+| Model | Suggested use |
+| --- | --- |
+| Tiny | Fastest option for short commands; lowest accuracy. |
+| Base | Fast, light everyday dictation. |
+| Small (default) | Recommended speed/accuracy balance for MacBook Air M1 and newer, including Russian. |
+| Medium | Higher accuracy when you have more time and memory available. |
+| Large v3 | The former default: best for difficult speech, but the slowest and heaviest. |
 
 ## Crucial: Accessibility Permissions
 For the app to intercept the global `Cmd + Control + Option + D` hotkey and type
